@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>কৃষি AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1511);--ink:light-dark(#14231b,#e5efe8);--mute:light-dark(#566a5e,#9fb3a6);
+--g:#0b4a2f;--g2:light-dark(#e6f1ea,#16261d);--line:light-dark(#d6e3da,#24372b);
+--y:#f2c230;--y2:light-dark(#fff6d6,#2b2612);--r:#c8442b;--card:light-dark(#fff,#131d17);--hl:light-dark(#0b4a2f,#8fd3aa)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:clamp(22px,3vw,40px) max(5vw,16px) 0;background-image:repeating-linear-gradient(170deg,transparent 0 22px,rgba(255,255,255,.04) 22px 24px)}
+.top{max-width:1240px;margin:0 auto}
+h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05}h1 span{color:var(--y)}
+.sub{margin:8px 0 20px;max-width:64ch;color:#d4e8dc;font-size:17px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#e5f2ea;text-decoration:none;padding:11px 16px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.tick:focus-within{outline:3px solid var(--y);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.view{display:none}.view.on{display:block}
+h2.t{font-size:22px;margin:0 0 4px}.hint{color:var(--mute);margin:0 0 14px;font-size:15px}
+#log{display:flex;flex-direction:column;gap:14px;min-height:340px;max-height:66vh;overflow-y:auto;padding:4px 2px 10px}
+.msg{max-width:94%}.msg .body{padding:12px 16px;border-radius:14px}
+.msg.user{align-self:flex-end}.msg.user .body{background:var(--g);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start}.msg.ai .body{background:var(--g2);border-bottom-left-radius:4px}
+.body h2,.body h3{font-size:18px;margin:14px 0 4px;color:var(--hl)}.body h2{font-size:21px}
+.body p{margin:6px 0}.body ul,.body ol{padding-inline-start:22px;margin:6px 0}
+.body table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px;display:block;overflow-x:auto}
+.body th,.body td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.body th{background:var(--y2)}.body hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.body details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.body summary{cursor:pointer;font-weight:600;color:var(--mute)}
+.det{font-size:13px;color:var(--mute);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--y2);border:1px solid light-dark(#ecd68a,#4a4120);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.ask{display:flex;gap:8px;margin-top:10px}
+textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.ask textarea{resize:vertical;min-height:52px}
+button.go{background:var(--g);color:#fff;border:0;border-radius:10px;padding:0 22px;font:inherit;font-weight:700;min-height:48px;cursor:pointer;flex:none}
+button.go:disabled{opacity:.5;cursor:wait}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--mute)}label.f>*{margin-top:4px}
+fieldset{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:10px 14px 14px}
+legend{font-weight:700;padding:0 6px;color:var(--hl)}
+.ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}
+label.tick{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--g2);cursor:pointer;font-size:15px;line-height:1.35;min-height:44px}
+label.tick input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--g)}
+label.tick:has(input:checked){background:var(--y2);outline:1px solid var(--y)}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.out{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px 14px;display:none}
+.out .bar{display:flex;justify-content:flex-end;padding-top:10px}
+.ex{font-size:13px;color:var(--mute);margin:0 0 10px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:16px}
+.months button,.crops button{font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.months button.now{border:2px solid var(--y);font-weight:700}
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+aside{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+@media(max-width:900px){aside{position:static}}
+aside h2{font-size:18px;margin:0 0 2px}aside p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.ag{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ag b{font-weight:600;font-size:15px;line-height:1.25;display:block}.ag small{color:var(--mute);font-size:13px}
+.ag i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.ag em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.ag[data-s=work] i{background:var(--y);box-shadow:0 0 0 4px rgba(242,194,48,.35)}
+.ag[data-s=done] i{background:#2e9b5e}.ag[data-s=skip]{opacity:.45}
+.ag:first-of-type b{color:var(--hl)}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="top">
+<h1>কৃষি <span>AI</span></h1>
+<p class="sub">১১ জন বিশেষজ্ঞ এজেন্ট আর একজন সমন্বয়কারী মিলে আপনার ফসলের সমস্যার সমাধান দেয়। চলে নিজস্ব কৃষি তথ্যভাণ্ডারে, কোনো API key লাগে না।</p>
+<nav><a href="#chat" data-v="chat">পরামর্শ</a><a href="#scan" data-v="scan">লক্ষণ দিয়ে রোগ নির্ণয়</a><a href="#photo" data-v="photo">ছবি দিয়ে টমেটো রোগ শনাক্ত</a><a href="#plan" data-v="plan">চাষ পরিকল্পনা</a><a href="#library" data-v="library">সবজি তথ্য</a></nav>
+</div></header>
+<main>
+<div>
+<section class="view" id="v-chat">
+<div id="log"><div class="msg ai"><div class="body"><p>আসসালামু আলাইকুম! প্রশ্নে <b>ফসলের নাম</b> আর <b>লক্ষণ</b> বা <b>মাস</b> লিখুন। যেমন: "বেগুন গাছ হঠাৎ ঢলে পড়ছে" বা "ডিসেম্বরে কী লাগাব"।</p></div></div></div>
+<div class="chips" id="chips"></div>
+<form class="ask" id="askf"><textarea id="q" rows="2" placeholder="আপনার প্রশ্ন লিখুন…"></textarea><button class="go" id="send">পাঠান</button></form>
+</section>
+
+<section class="view" id="v-scan">
+<h2 class="t">লক্ষণ দিয়ে রোগ নির্ণয়</h2>
+<p class="hint">ফসল বেছে নিন, তারপর গাছে যা যা দেখছেন সব টিক দিন। যত বেশি লক্ষণ দেবেন, ফলাফল তত নির্ভরযোগ্য হবে।</p>
+<div class="grid">
+<label class="f">কোন সবজি?<select id="s-crop"><option value="">বেছে নিন</option></select></label>
+<label class="f">জেলা<input id="s-dist" placeholder="যেমন: বগুড়া"></label>
+<label class="f">সম্প্রতি সার বা কীটনাশক দিয়েছেন?<input id="s-chem" placeholder="যেমন: ৫ দিন আগে ইউরিয়া"></label>
+</div>
+<p style="margin:14px 0 6px;font-weight:600;color:var(--mute);font-size:14px">কতগুলো গাছে সমস্যা?</p>
+<div class="radios" id="spread"><button type="button" class="chip" data-v="few">অল্প কয়েকটি</button><button type="button" class="chip on" data-v="some">অনেকগুলো</button><button type="button" class="chip" data-v="most">প্রায় সব গাছে</button></div>
+<div id="symptoms" style="margin-top:14px"></div>
+<p style="margin:6px 0 0"><button class="go" id="scanbtn">রোগ নির্ণয় করুন</button> <button class="ghost" id="clear" type="button">সব মুছুন</button></p>
+<div class="out" id="scanout"><div class="bar"><button class="ghost" data-copy="scanbody">কপি করুন</button></div><div class="body" id="scanbody"></div></div>
+</section>
+
+<section class="view" id="v-photo">
+  <h2>ছবি দিয়ে টমেটো পাতার রোগ শনাক্ত</h2>
+  <p class="muted">একটি টমেটো পাতার পরিষ্কার JPG বা PNG ছবি দিন। AI মডেলটি ১০টি শ্রেণির মধ্যে সম্ভাব্য ফল দেখাবে।</p>
+  <div class="panel" style="max-width:560px">
+    <label for="tomato-file">পাতার ছবি নির্বাচন করুন</label>
+    <input id="tomato-file" type="file" accept="image/jpeg,image/png,image/*" style="display:block;margin:12px 0">
+    <img id="tomato-preview" alt="নির্বাচিত টমেটো পাতার ছবি" style="display:none;max-width:100%;max-height:300px;border-radius:12px;margin:12px 0">
+    <button id="tomato-go" type="button">ছবি পরীক্ষা করুন</button>
+    <div id="tomato-result" style="display:none;margin-top:16px"></div>
+  </div>
+  <p class="muted" style="max-width:700px">সতর্কতা: মডেলটি ল্যাব-ধাঁচের একক পাতার ছবিতে প্রশিক্ষিত। মাঠের ছবি বা অন্য গাছের ছবি হলে ফল ভুল হতে পারে। এটি কৃষি কর্মকর্তার রোগ নির্ণয়ের বিকল্প নয়।</p>
+</section>
+
+<section class="view" id="v-plan">
+<h2 class="t">স্মার্ট চাষ পরিকল্পনা</h2>
+<p class="ex">উদাহরণ তথ্য দেওয়া আছে। নিজের তথ্য বসিয়ে পরিকল্পনা তৈরি করুন।</p>
+<div class="grid">
+<label class="f">জেলা ও উপজেলা<input id="p-loc" value="যশোর, ঝিকরগাছা"></label>
+<label class="f">জমির পরিমাণ<input id="p-land" value="৩৩" inputmode="decimal"></label>
+<label class="f">জমির একক<select id="p-unit"></select></label>
+<label class="f">বাজেট (টাকা)<input id="p-budget" value="৪০,০০০" inputmode="numeric"></label>
+<label class="f">মাটির ধরন<select id="p-soil"></select></label>
+<label class="f">মাটির pH (জানা থাকলে)<input id="p-ph" placeholder="যেমন: ৬.২" inputmode="decimal"></label>
+<label class="f">পানির সুবিধা<select id="p-water"><option>পর্যাপ্ত</option><option>মাঝারি</option><option>কম</option><option>বর্ষায় জলাবদ্ধতা হয়</option></select></label>
+<label class="f">সেচ ব্যবস্থা<input id="p-irr" value="অগভীর নলকূপ (শ্যালো মেশিন)"></label>
+<label class="f">পছন্দের ফসল<input id="p-crops" value="টমেটো, ফুলকপি, লাউ"></label>
+<label class="f">চাষের অভিজ্ঞতা<select id="p-exp"><option>নতুন</option><option selected>২–৫ বছর</option><option>৫ বছরের বেশি</option></select></label>
+<label class="f">মৌসুম<select id="p-season"><option>রবি (শীতকাল)</option><option>খরিফ-১ (গ্রীষ্ম)</option><option>খরিফ-২ (বর্ষা)</option><option>এখনকার মৌসুম</option></select></label>
+<label class="f">উদ্দেশ্য<select id="p-goal"><option>বাণিজ্যিক বিক্রি</option><option>নিজের খাবার</option><option>দুটোই</option></select></label>
+</div>
+<p style="margin:14px 0 0"><button class="go" id="planbtn">পরিকল্পনা তৈরি করুন</button></p>
+<div class="out" id="planout"><div class="bar"><button class="ghost" data-copy="planbody">কপি করুন</button></div><div class="body" id="planbody"></div></div>
+
+<fieldset style="margin-top:22px"><legend>খরচ ও লাভ ক্যালকুলেটর</legend>
+<p class="hint">আপনার নিজের খরচ ও স্থানীয় বাজারদর বসান (টাকায়)। জমির পরিমাণ উপরের ঘর থেকে নেওয়া হবে।</p>
+<div class="grid" id="costs"></div>
+<p style="margin:14px 0 0"><button class="go" id="calcbtn">হিসাব করুন</button></p>
+<div class="out" id="calcout"><div class="body" id="calcbody"></div></div>
+</fieldset>
+</section>
+
+<section class="view" id="v-library">
+<h2 class="t">কোন মাসে কী লাগাবেন</h2>
+<div class="months" id="months"></div>
+<h2 class="t">সবজির চাষ নির্দেশিকা</h2>
+<p class="hint">যেকোনো সবজিতে চাপ দিন।</p>
+<div class="crops" id="cropgrid"></div>
+<div class="out" id="libout"><div class="bar"><button class="ghost" data-copy="libbody">কপি করুন</button></div><div class="body" id="libbody"></div></div>
+</section>
+</div>
+<aside><h2>এজেন্ট বোর্ড</h2><p>কোন এজেন্ট উত্তরে কাজ করেছে</p><div id="board"></div></aside>
+</main>
+<footer>এটি নিয়মভিত্তিক সাধারণ পরামর্শ, নিশ্চিত রোগনির্ণয় নয়। রাসায়নিক ব্যবহারের আগে এবং দ্রুত ছড়ানো সমস্যায় উপজেলা কৃষি অফিস বা কৃষি কল সেন্টার ১৬১২৩-এ যোগাযোগ করুন।</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=t=>{try{return DOMPurify.sanitize(marked.parse(t||''))}catch(e){return '<p style="white-space:pre-wrap">'+esc(t)+'</p>'}};
+const LBL={idle:'প্রস্তুত',work:'কাজ করছে…',done:'কাজ করেছে',skip:'এবার নয়'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let META=null,busy=false;
+
+async function api(path,data){
+  const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+const st=(id,s)=>{const r=document.getElementById('ag-'+id);if(r){r.dataset.s=s;r.querySelector('em').textContent=LBL[s]}};
+async function light(ids){
+  META.agents.forEach(a=>st(a.id,ids.includes(a.id)?'idle':'skip'));
+  for(const id of ids){st(id,'work');if(!reduce)await new Promise(r=>setTimeout(r,110));st(id,'done')}
+}
+const lock=b=>{busy=b;document.querySelectorAll('button.go').forEach(x=>x.disabled=b)};
+const fail='<p>দুঃখিত, সার্ভারের সাথে সংযোগে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।</p>';
+async function show(box,body,fn){
+  if(busy)return;lock(true);box.style.display='block';body.innerHTML='<p>বিশ্লেষণ চলছে…</p>';
+  try{const r=await fn();body.innerHTML=md(r.answer);await light(r.agents||[]);box.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+  catch(e){body.innerHTML=fail}
+  lock(false);
+}
+
+/* chat */
+const CHIPS=['টমেটো গাছের পাতা কুঁকড়ে যাচ্ছে','এখন কী সবজি লাগাব?','বেগুনের ডগা ও ফল ছিদ্রকারী পোকা দমন','লাউ গাছে ফুল আসে কিন্তু ফল ঝরে যায়','ছাদে টবে কী সবজি করা যায়?','মাটির pH কম হলে কী করব?'];
+$('#chips').innerHTML=CHIPS.map(c=>`<button class="chip" type="button">${c}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)});
+function addMsg(r,html){const d=document.createElement('div');d.className='msg '+r;d.innerHTML='<div class="body">'+html+'</div>';$('#log').append(d);$('#log').scrollTop=$('#log').scrollHeight;return d}
+async function ask(q){
+  q=q.trim();if(!q||busy)return;lock(true);addMsg('user',esc(q));$('#q').value='';
+  const d=addMsg('ai','<p>এজেন্টরা প্রশ্নটি বিশ্লেষণ করছেন…</p>'),b=d.querySelector('.body');
+  try{
+    const r=await api('/api/chat',{q});b.innerHTML=md(r.answer);
+    const det=r.detected||{},bits=[];
+    if(det.crops&&det.crops.length)bits.push('ফসল: '+det.crops.join(', '));
+    if(det.symptoms&&det.symptoms.length)bits.push('লক্ষণ: '+det.symptoms.join(', '));
+    if(det.month)bits.push('মাস: '+det.month);if(det.season)bits.push('মৌসুম: '+det.season);
+    if(bits.length)b.insertAdjacentHTML('beforeend','<p class="det">যা বুঝেছি: '+esc(bits.join(' | '))+'</p>');
+    $('#log').scrollTop=d.offsetTop-$('#log').offsetTop;await light(r.agents||[]);
+  }catch(e){b.innerHTML=fail}
+  lock(false);
+}
+$('#askf').addEventListener('submit',e=>{e.preventDefault();ask($('#q').value)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('#q').value)}});
+
+/* scanner */
+let spread='some';
+$('#spread').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;spread=b.dataset.v;$('#spread').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))});
+$('#clear').addEventListener('click',()=>{document.querySelectorAll('#symptoms input').forEach(x=>x.checked=false)});
+$('#scanbtn').addEventListener('click',()=>{
+  const tags=[...document.querySelectorAll('#symptoms input:checked')].map(x=>x.value);
+  if(!tags.length){$('#scanout').style.display='block';$('#scanbody').innerHTML='<p>অন্তত একটি লক্ষণ টিক দিন।</p>';return}
+  show($('#scanout'),$('#scanbody'),()=>api('/api/diagnose',{crop:$('#s-crop').value,tags,spread,info:{district:$('#s-dist').value,chem:$('#s-chem').value}}));
+});
+
+/* planner */
+const COSTS=[['seed','বীজ বা চারা','৩০০০'],['prep','জমি তৈরি','৪০০০'],['org','জৈব সার','৩০০০'],['chemf','রাসায়নিক সার','৫০০০'],['irr','সেচ','৪০০০'],['labour','শ্রমিক','১২০০০'],['prot','বালাই দমন','২০০০'],['harvest','ফসল তোলা ও পরিবহন','৩০০০'],['other','প্যাকেট ও অন্যান্য','১০০০'],['yield','আশা করা মোট ফলন (কেজি)','৩০০০'],['price','প্রতি কেজি বিক্রয়মূল্য (টাকা)','২৫']];
+$('#costs').innerHTML=COSTS.map(([k,l,v])=>`<label class="f">${l}<input id="c-${k}" value="${v}" inputmode="decimal"></label>`).join('')+'<p class="ex" style="grid-column:1/-1;margin:0">ঘরগুলোর সংখ্যা শুধু উদাহরণ। আপনার এলাকার আসল খরচ ও দাম বসান।</p>';
+const P=['loc','land','unit','budget','soil','ph','water','irr','crops','exp','season','goal'];
+$('#planbtn').addEventListener('click',()=>{const d={};P.forEach(k=>d[k]=$('#p-'+k).value);show($('#planout'),$('#planbody'),()=>api('/api/plan',d))});
+$('#calcbtn').addEventListener('click',()=>{const d={land:$('#p-land').value,unit:$('#p-unit').value};COSTS.forEach(([k])=>d[k]=$('#c-'+k).value);show($('#calcout'),$('#calcbody'),()=>api('/api/calc',d))});
+
+/* library */
+$('#months').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show($('#libout'),$('#libbody'),()=>api('/api/month/'+b.dataset.m))});
+$('#cropgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show($('#libout'),$('#libbody'),()=>api('/api/crop/'+b.dataset.c))});
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText);b.textContent='কপি হয়েছে'}catch(x){b.textContent='কপি করা যায়নি'}setTimeout(()=>b.textContent='কপি করুন',1800)});
+
+/* Tomato leaf photo diagnosis */
+const tomatoFile=document.getElementById('tomato-file'), tomatoPreview=document.getElementById('tomato-preview');
+const tomatoGo=document.getElementById('tomato-go'), tomatoResult=document.getElementById('tomato-result');
+tomatoFile.addEventListener('change',()=>{const f=tomatoFile.files&&tomatoFile.files[0];if(!f)return;tomatoPreview.src=URL.createObjectURL(f);tomatoPreview.style.display='block';tomatoResult.style.display='none';});
+tomatoGo.addEventListener('click',async()=>{const f=tomatoFile.files&&tomatoFile.files[0];if(!f){alert('আগে একটি পাতার ছবি নির্বাচন করুন।');return;}tomatoGo.disabled=true;tomatoGo.textContent='পরীক্ষা হচ্ছে…';tomatoResult.style.display='block';tomatoResult.textContent='ছবি বিশ্লেষণ করা হচ্ছে…';try{const fd=new FormData();fd.append('file',f);const r=await fetch('/api/tomato/predict',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||'ছবি বিশ্লেষণ করা যায়নি।');const pct=n=>(n*100).toFixed(1)+'%';const rows=d.top3.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><span>${x.label}</span><strong>${pct(x.confidence)}</strong></div>`).join('');const sol=d.solution||{};const list=items=>(items||[]).map(x=>`<li>${esc(x)}</li>`).join('');tomatoResult.innerHTML=`<h3>${esc(d.prediction)}</h3><p>মডেলের confidence: <strong>${pct(d.confidence)}</strong></p>${d.unsure?'<p style="color:#b36b00"><strong>নিশ্চয়তা কম:</strong> আরও পরিষ্কার একক পাতার ছবি দিন। নিচের পরামর্শকে নিশ্চিত চিকিৎসা হিসেবে নেবেন না।</p>':''}<h4>সম্ভাব্য শীর্ষ ৩ ফল</h4>${rows}<hr><h3>রোগের সমাধান ও করণীয়</h3><h4>${esc(sol.title||'প্রাথমিক পরামর্শ')}</h4><p>${esc(sol.summary||'')}</p>${sol.cause?`<p><strong>সম্ভাব্য কারণ:</strong> ${esc(sol.cause)}</p>`:''}<h4>এখন যা করবেন</h4><ul>${list(sol.immediate)}</ul><h4>ভবিষ্যতে প্রতিরোধ</h4><ul>${list(sol.prevention)}</ul><p><strong>সতর্কতা:</strong> ${esc(sol.caution||d.note)}</p><p>${esc(d.note)}</p>`;}catch(e){tomatoResult.textContent=e.message;}finally{tomatoGo.disabled=false;tomatoGo.textContent='ছবি পরীক্ষা করুন';}});
+
+/* tabs */
+const show_tab=()=>{const v=['chat','scan','photo','plan','library'].includes(location.hash.slice(1))?location.hash.slice(1):'chat';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))};
+addEventListener('hashchange',show_tab);show_tab();
+
+/* load knowledge base lists */
+api('/api/meta').then(m=>{
+  META=m;
+  $('#board').innerHTML=m.agents.map(a=>`<div class="ag" id="ag-${a.id}" data-s="idle"><i></i><div><b>${a.bn}</b><small>${a.en}</small></div><em>প্রস্তুত</em></div>`).join('');
+  $('#s-crop').insertAdjacentHTML('beforeend',m.crops.map(c=>`<option value="${c.id}">${c.bn}</option>`).join(''));
+  $('#symptoms').innerHTML=m.symptoms.map(g=>`<fieldset><legend>${g.group}</legend><div class="ticks">${g.items.map(s=>`<label class="tick"><input type="checkbox" value="${s.id}"><span>${s.bn}</span></label>`).join('')}</div></fieldset>`).join('');
+  $('#p-unit').innerHTML=m.units.map(u=>`<option>${u}</option>`).join('');
+  $('#p-soil').innerHTML=m.soils.map(u=>`<option>${u}</option>`).join('');
+  $('#months').innerHTML=Object.entries(m.months).map(([k,v])=>`<button type="button" data-m="${k}" class="${+k===m.month_now?'now':''}">${v}</button>`).join('');
+  $('#cropgrid').innerHTML=m.crops.map(c=>`<button type="button" data-c="${c.id}">${c.bn}</button>`).join('');
+}).catch(()=>{$('#log').insertAdjacentHTML('beforeend','<div class="msg ai"><div class="body">'+fail+'</div></div>')});
+}
+</script>
+</body>
+</html>
